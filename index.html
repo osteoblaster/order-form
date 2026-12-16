@@ -435,7 +435,7 @@ $("submitBtn").onclick = async ()=>{
   if(CONFIG.requirePaymentProof && !v("txid")) errs.push("Enter your payment proof / transaction ID.");
   $("formErr").innerHTML = errs.join("<br>"); if(errs.length) return;
 
-  const d=new Date(), id="ORD-"+String(d.getFullYear()).slice(2)+String(d.getMonth()+1).padStart(2,"0")+String(d.getDate()).padStart(2,"0")+"-"+Math.random().toString(36).slice(2,6).toUpperCase();
+  const d=new Date(), id=String(d.getFullYear()).slice(2)+String(d.getMonth()+1).padStart(2,"0")+String(d.getDate()).padStart(2,"0")+"-"+Math.random().toString(36).slice(2,6).toUpperCase();
   const summary = buildSummary(id);
   const subject = id;
   const to = CONFIG.orderEmail||CONFIG.contactEmail;
