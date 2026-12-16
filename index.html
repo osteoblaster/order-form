@@ -185,7 +185,7 @@
   <!-- ============ CONFIRMATION ============ -->
   <section id="done" class="hidden">
     <div class="block">
-      <h2>Almost done — email your order ✉️</h2>
+      <h2>Almost done — email your order</h2>
       <p id="doneMsg"></p>
       <div class="erow"><span class="elabel">Email:</span><code id="eTo"></code><button class="btn copybtn" type="button" data-copy="eTo">Copy</button></div>
       <div class="erow"><span class="elabel">Subject:</span><code id="eSubj"></code><button class="btn copybtn" type="button" data-copy="eSubj">Copy</button></div>
@@ -235,24 +235,24 @@ Only submit payment proof after your payment has fully completed. Orders are not
 We may update these terms at any time. The version in effect when you order applies.`,
   agreeText: "I have read and agree to the terms above.",
 
-  categories: ["⭐ New Drops", "Stickers 🏷️", "Keychains 🔑", "Bundles 🎁", "Tip Us! 🪙"],
+  categories: ["New Drops", "Stickers", "Keychains", "Bundles", "Tip Us!"],
 
   // Products. image: a URL / path like "images/cat.png", or leave "" to show the emoji.
   // options: each variant with its own price. max = max per order (0 = no limit). stock: 0 = sold out, null = unlimited.
   products: [
-    { name:"Holo Cat Sticker", desc:"3\" holographic vinyl", size:"1 sticker", category:"⭐ New Drops", emoji:"🐱", image:"",
+    { name:"Holo Cat Sticker", desc:"3\" holographic vinyl", size:"1 sticker", category:"New Drops", emoji:"", image:"",
       options:[{label:"Single", price:4, max:10, stock:null},{label:"3-Pack", price:10, max:5, stock:null}] },
-    { name:"Mushroom Sticker", desc:"Waterproof matte vinyl", size:"1 sticker", category:"Stickers 🏷️", emoji:"🍄", image:"",
+    { name:"Mushroom Sticker", desc:"Waterproof matte vinyl", size:"1 sticker", category:"Stickers", emoji:"", image:"",
       options:[{label:"", price:3.5, max:10, stock:null}] },
-    { name:"Frog Sticker", desc:"Glossy, die-cut", size:"1 sticker", category:"Stickers 🏷️", emoji:"🐸", image:"",
+    { name:"Frog Sticker", desc:"Glossy, die-cut", size:"1 sticker", category:"Stickers", emoji:"", image:"",
       options:[{label:"2\"", price:3, max:10, stock:null},{label:"4\"", price:5, max:10, stock:null}] },
-    { name:"Star Acrylic Keychain", desc:"2.5\" double-sided acrylic", size:"1 keychain", category:"Keychains 🔑", emoji:"⭐", image:"",
+    { name:"Star Acrylic Keychain", desc:"2.5\" double-sided acrylic", size:"1 keychain", category:"Keychains", emoji:"", image:"",
       options:[{label:"Clear", price:9, max:5, stock:20},{label:"Glitter", price:11, max:5, stock:4}] },
-    { name:"Ghost Keychain", desc:"Glow-in-the-dark charm", size:"1 keychain", category:"Keychains 🔑", emoji:"👻", image:"",
+    { name:"Ghost Keychain", desc:"Glow-in-the-dark charm", size:"1 keychain", category:"Keychains", emoji:"", image:"",
       options:[{label:"", price:10, max:5, stock:0}] },
-    { name:"Mystery Bundle", desc:"5 stickers + 1 keychain", size:"Bundle", category:"Bundles 🎁", emoji:"🎁", image:"",
+    { name:"Mystery Bundle", desc:"5 stickers + 1 keychain", size:"Bundle", category:"Bundles", emoji:"", image:"",
       options:[{label:"", price:22, max:3, stock:null}] },
-    { name:"Tip", desc:"Thank you so much!", size:"", category:"Tip Us! 🪙", emoji:"🪙", image:"",
+    { name:"Tip", desc:"Thank you so much!", size:"", category:"Tip Us!", emoji:"", image:"",
       options:[{label:"$1", price:1, max:0, stock:null},{label:"$5", price:5, max:0, stock:null},{label:"$10", price:10, max:0, stock:null},{label:"$20", price:20, max:0, stock:null}] },
   ],
 
@@ -319,7 +319,7 @@ function renderCatalog(filter=""){
     items.forEach(({p,i})=>{
       const c = document.createElement("div"); c.className="card";
       const opts = p.options.length>1 ? `<select data-p="${i}" class="optsel">${p.options.map((o,j)=>`<option value="${j}">${o.label} — ${money(o.price)}${o.stock===0?" (sold out)":""}</option>`).join("")}</select>` : "";
-      c.innerHTML = `<div class="img">${p.image?`<img src="${p.image}" alt="${p.name}">`:p.emoji||"🏷️"}</div>
+      c.innerHTML = `<div class="img">${p.image?`<img src="${p.image}" alt="${p.name}">`:p.emoji||""}</div>
         <h3>${p.name}</h3><p class="desc">${p.desc||""}</p>${p.size?`<span class="size">${p.size}</span>`:""}
         ${opts}<span class="price" id="price-${i}"></span><span class="stock" id="stock-${i}"></span>
         <div class="qty"><button type="button" data-p="${i}" data-d="-1" aria-label="Decrease">−</button><span id="q-${i}">0</span><button type="button" data-p="${i}" data-d="1" aria-label="Increase">+</button></div>`;
