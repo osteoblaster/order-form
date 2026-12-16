@@ -70,6 +70,9 @@
   .pay-opt{border:1px solid var(--input-border);border-radius:8px;padding:10px 12px;margin:8px 0;background:#fff}
   .pay-opt label{margin:0;display:flex;gap:10px;align-items:center;font-weight:600;cursor:pointer}
   .pay-opt .info{margin:8px 0 0 28px;font-size:.9rem;white-space:pre-line}
+  .addr{display:flex;gap:8px;margin-top:8px;align-items:center}
+  .addr code{flex:1;min-width:0;word-break:break-all;background:#f3f1ed;border:1px solid var(--input-border);border-radius:6px;padding:8px;font-size:.85rem}
+  .addr button{padding:7px 12px;font-size:.85rem}
   .stars{display:flex;gap:4px;font-size:1.8rem}
   .stars button{background:none;border:none;cursor:pointer;color:#d8d2c7;padding:0}
   .stars button.on{color:var(--primary)}
@@ -196,13 +199,13 @@
    ===================================================================== */
 const CONFIG = {
   shopName: "Sticker Shop",
-  tagline: "US ONLY 🇺🇸 (3-5 Day Shipping)\nyouremail@example.com (Contact)",
-  contactEmail: "youremail@example.com",
+  tagline: "US ONLY (3-5 Day Shipping)\nosteoblasting@proton.me (Contact)",
+  contactEmail: "osteoblasting@proton.me",
 
   // Where orders get sent. Uses FormSubmit.co (free, no account).
   // The FIRST order sends you an activation email — click the link in it once.
   // Leave "" to skip auto-sending (customer just copies / emails the order).
-  orderEmail: "youremail@example.com",
+  orderEmail: "osteoblasting@proton.me",
 
   currency: "$",
 
@@ -247,19 +250,29 @@ We may update these terms at any time. The version in effect when you order appl
   ],
 
   shippingLabel: "Shipping",
+  // Flat rate. With only one option it's picked automatically.
   shippingOptions: [
-    { label:"USPS Ground Advantage (3-5 Days)", price:5 },
-    { label:"Stamped envelope — stickers only (no tracking)", price:1.5 },
+    { label:"USPS Ground (3-5 Days) — Flat Rate", price:15 },
   ],
 
-  // Coupons: type "percent" or "flat"
-  coupons: { "WELCOME10": {type:"percent", value:10}, "FREESHIP": {type:"freeship", value:0} },
+  // Coupons: type "percent", "flat" or "freeship"
+  coupons: {
+    "DRO":    {type:"percent", value:10},
+    "TOTO":   {type:"percent", value:10},
+    "NAUSEA": {type:"percent", value:20},
+    "TUSK":   {type:"percent", value:10},
+    "BIOMAX": {type:"percent", value:10},
+  },
 
   // Payment methods shown to the customer. surcharge = percent added for that method.
+  // address: shown in a box with a Copy button (wallet address, email, etc.)
   paymentMethods: [
-    { label:"Venmo",    info:"Send to @your-venmo — leave the note blank or put your order number only.", surcharge:0 },
-    { label:"Cash App", info:"Send to $yourcashtag — note: order number only.", surcharge:0 },
-    { label:"PayPal (Friends & Family)", info:"Send to youremail@example.com", surcharge:0 },
+    { label:"Bitcoin", info:"Send the exact total in BTC to this address, then paste your transaction ID below.",
+      address:"bc1p4gzl8w6z2lrg95n4v05twhlded0fs2zvhzytfq6x5f47sqf7xcmss4cn38", surcharge:0 },
+    { label:"USDT (Tether)", info:"Send the exact total in USDT to this address, then paste your transaction ID below.",
+      address:"PASTE-YOUR-USDT-ADDRESS-HERE", surcharge:0 },
+    { label:"Giftcard Payment", info:"Send a Visa gift card to this email via Vanilla Gift, then paste the gift card confirmation below.",
+      address:"osteoblasting@proton.me", surcharge:10 },
   ],
   requirePaymentProof: true,
 };
@@ -333,8 +346,12 @@ $("search").oninput = e => renderCatalog(e.target.value);
 $("shipLabel").textContent = CONFIG.shippingLabel;
 $("shipping").innerHTML = `<option value="">Select…</option>` + CONFIG.shippingOptions.map((s,i)=>`<option value="${i}">${s.label} — ${money(s.price)}</option>`).join("");
 $("shipping").onchange = renderCart;
+if(CONFIG.shippingOptions.length===1) $("shipping").value="0";
 $("state").innerHTML = `<option value="">—</option>` + STATES.map(s=>`<option>${s}</option>`).join("");
-$("payMethods").innerHTML = CONFIG.paymentMethods.map((m,i)=>`<div class="pay-opt"><label><input type="radio" name="pay" value="${i}"> ${m.label}${m.surcharge?` (+${m.surcharge}%)`:""}</label><div class="info hidden" id="payinfo-${i}">${m.info}</div></div>`).join("");
+$("payMethods").innerHTML = CONFIG.paymentMethods.map((m,i)=>`<div class="pay-opt"><label><input type="radio" name="pay" value="${i}"> ${m.label}${m.surcharge?` (+${m.surcharge}%)`:""}</label><div class="info hidden" id="payinfo-${i}">${m.info}${m.address?`<div class="addr"><code>${m.address}</code><button type="button" class="btn copyaddr" data-a="${m.address}">Copy</button></div>`:""}</div></div>`).join("");
+$("payMethods").addEventListener("click", async e=>{ const b=e.target.closest(".copyaddr"); if(!b) return;
+  try{ await navigator.clipboard.writeText(b.dataset.a); b.textContent="Copied!"; }catch{ b.textContent="Select & copy"; }
+  setTimeout(()=>b.textContent="Copy",1500); });
 $("payMethods").addEventListener("change", e=>{ payIndex=+e.target.value; CONFIG.paymentMethods.forEach((_,i)=>$("payinfo-"+i).classList.toggle("hidden", i!==payIndex)); renderCart(); });
 if(CONFIG.requirePaymentProof) $("txidLabel").classList.add("req");
 $("stars").innerHTML = [1,2,3,4,5].map(n=>`<button type="button" data-n="${n}" aria-label="${n} stars">★</button>`).join("");
@@ -393,7 +410,7 @@ ${addr}
 Email: ${v("email")}
 
 PAYMENT
-Method: ${CONFIG.paymentMethods[payIndex].label}
+Method: ${CONFIG.paymentMethods[payIndex].label}${CONFIG.paymentMethods[payIndex].address?` (to ${CONFIG.paymentMethods[payIndex].address})`:""}
 Proof / TXID: ${v("txid")||"(none)"}
 
 Rating: ${rating?rating+"/5":"(none)"}
