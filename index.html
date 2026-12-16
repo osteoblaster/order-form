@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sticker Shop — Order Form</title>
+<meta name="theme-color" content="#82060a">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lora:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --primary:#82060a; --primary-hover:#000; --primary-light:#be0a0a;
+    --page-bg:#f7f5f2; --section-bg:#faf9f7; --card-bg:#fdfcfb;
+    --text:#090806; --muted:#353022; --input-border:#e6e2d9; --input-bg:#fdfcfb;
+    --border:1px solid rgba(15,23,42,.12); --shadow:0 2px 8px rgba(15,23,42,.10);
+    --radius:10px;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--page-bg);color:var(--text);font-family:'Lora',Georgia,serif;font-size:16px;line-height:1.5}
+  .wrap{max-width:760px;margin:0 auto;padding:24px 16px 120px}
+  header.top{text-align:center;padding:24px 0 8px}
+  header.top h1{margin:0;font-size:2.2rem;letter-spacing:.5px;color:var(--primary);
+    text-shadow:2px 2px 0 #fff, 4px 4px 0 rgba(0,0,0,.12)} /* "paper-cut" effect */
+  header.top p{margin:6px 0 0;color:var(--muted);white-space:pre-line}
+  .steps{text-align:center;color:var(--muted);font-size:.9rem;margin:16px 0}
+  .block{background:var(--section-bg);border:var(--border);box-shadow:var(--shadow);border-radius:var(--radius);padding:20px;margin:16px 0}
+  .block h2{margin:0 0 12px;font-size:1.25rem}
+  .terms{max-height:360px;overflow:auto;white-space:pre-line;font-size:.92rem;background:#fff;border:1px solid var(--input-border);border-radius:8px;padding:14px}
+  label{display:block;font-weight:600;margin:12px 0 4px}
+  .req::after{content:" *";color:var(--primary-light)}
+  input[type=text],input[type=email],input[type=tel],select,textarea{width:100%;padding:10px 12px;border:1px solid var(--input-border);background:var(--input-bg);color:var(--text);border-radius:8px;font:inherit}
+  input:focus,select:focus,textarea:focus{outline:2px solid #a5070c;outline-offset:1px}
+  textarea{min-height:90px;resize:vertical}
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .row3{display:grid;grid-template-columns:2fr 1fr 1fr;gap:12px}
+  @media(max-width:560px){.row,.row3{grid-template-columns:1fr}}
+  .check{display:flex;gap:10px;align-items:flex-start;font-weight:400;margin-top:14px}
+  .check input{margin-top:5px;width:18px;height:18px;accent-color:var(--primary)}
+  .btn{display:inline-block;background:var(--primary);color:#faf9f7;border:3px solid var(--primary);border-radius:8px;padding:11px 22px;font:inherit;font-weight:600;cursor:pointer}
+  .btn:hover{background:var(--primary-hover);border-color:var(--primary-hover)}
+  .btn.ghost{background:transparent;color:var(--primary)}
+  .btn.ghost:hover{background:var(--primary);color:#fff;border-color:var(--primary)}
+  .btn:disabled{opacity:.5;cursor:not-allowed}
+  .actions{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;margin-top:16px}
+  .hidden{display:none!important}
+  .search{margin-bottom:8px}
+  details.cat{background:#fefefe;border-radius:8px;margin:10px 0;border:1px solid #f0eee8}
+  details.cat summary{cursor:pointer;padding:12px 14px;font-weight:700;font-size:1.05rem;list-style:none}
+  details.cat summary::after{content:"▾";float:right}
+  details.cat:not([open]) summary::after{content:"▸"}
+  .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;padding:0 12px 12px}
+  @media(max-width:560px){.grid{grid-template-columns:1fr}}
+  .card{background:var(--card-bg);border-radius:8px;box-shadow:0 1px 4px rgba(15,23,42,.08);padding:12px;display:flex;flex-direction:column;gap:6px}
+  .card .img{aspect-ratio:1/1;border-radius:6px;background:#efe9e1;display:flex;align-items:center;justify-content:center;font-size:3rem;overflow:hidden}
+  .card .img img{width:100%;height:100%;object-fit:cover}
+  .card h3{margin:4px 0 0;font-size:1.05rem}
+  .card .desc{color:#221f16;font-size:.9rem;margin:0}
+  .card .size{font-size:.8rem;color:var(--muted)}
+  .card .price{font-weight:700}
+  .card .stock{font-size:.8rem;color:var(--primary-light)}
+  .qty{display:flex;align-items:center;gap:8px;margin-top:auto}
+  .qty button{width:34px;height:34px;border-radius:8px;border:1px solid var(--input-border);background:#fff;font-size:1.1rem;cursor:pointer}
+  .qty span{min-width:24px;text-align:center;font-weight:700}
+  .cart{background:#fff;border:1px solid #f0eee8;border-radius:8px;padding:12px}
+  .cart table{width:100%;border-collapse:collapse;font-size:.95rem}
+  .cart td{padding:4px 0}
+  .cart td:last-child{text-align:right}
+  .cart tr.total td{border-top:1px solid var(--text);font-weight:700;padding-top:8px}
+  .muted{color:var(--muted);font-size:.9rem}
+  .pay-opt{border:1px solid var(--input-border);border-radius:8px;padding:10px 12px;margin:8px 0;background:#fff}
+  .pay-opt label{margin:0;display:flex;gap:10px;align-items:center;font-weight:600;cursor:pointer}
+  .pay-opt .info{margin:8px 0 0 28px;font-size:.9rem;white-space:pre-line}
+  .stars{display:flex;gap:4px;font-size:1.8rem}
+  .stars button{background:none;border:none;cursor:pointer;color:#d8d2c7;padding:0}
+  .stars button.on{color:var(--primary)}
+  .err{color:var(--primary-light);font-size:.9rem;margin-top:8px}
+  .msg-ok{color:#1d6b2a}
+  pre.summary{white-space:pre-wrap;background:#fff;border:1px solid var(--input-border);border-radius:8px;padding:14px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.85rem}
+  .bar{position:fixed;left:0;right:0;bottom:0;background:var(--primary);color:#fff;padding:10px 16px;display:flex;justify-content:space-between;align-items:center;font-weight:600;z-index:10}
+  .bar a{color:#fff}
+  footer{text-align:center;color:var(--muted);font-size:.85rem;margin-top:30px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <h1 id="shopName"></h1>
+    <p id="shopTagline"></p>
+  </header>
+
+  <!-- ============ STEP 1: TERMS ============ -->
+  <section id="step1">
+    <div class="steps">Step 1 of 2</div>
+    <div class="block">
+      <h2 id="termsHeader"></h2>
+      <div class="terms" id="termsText"></div>
+      <label class="check"><input type="checkbox" id="agree1"> <span id="agreeText" class="req"></span></label>
+      <div class="actions"><button class="btn" id="nextBtn" disabled>Next →</button></div>
+    </div>
+  </section>
+
+  <!-- ============ STEP 2: ORDER ============ -->
+  <section id="step2" class="hidden">
+    <div class="steps">Step 2 of 2</div>
+
+    <!-- Products -->
+    <div class="block">
+      <h2>Products</h2>
+      <input type="text" class="search" id="search" placeholder="Search products…">
+      <div id="catalog"></div>
+    </div>
+
+    <!-- Cart -->
+    <div class="block">
+      <h2>Your Order</h2>
+      <div class="cart" id="cart"></div>
+      <label class="req" for="shipping" id="shipLabel">Shipping</label>
+      <select id="shipping"></select>
+    </div>
+
+    <!-- Shipping info + address -->
+    <div class="block">
+      <h2>Shipping Information</h2>
+      <div class="row">
+        <div><label class="req" for="fullName">Full name</label><input type="text" id="fullName" autocomplete="name"></div>
+        <div><label class="req" for="email">Email</label><input type="email" id="email" autocomplete="email"></div>
+      </div>
+      <label class="req" for="street1">Street address</label>
+      <input type="text" id="street1" autocomplete="address-line1">
+      <label for="street2">Apt / Suite / Unit (optional)</label>
+      <input type="text" id="street2" autocomplete="address-line2">
+      <div class="row3">
+        <div><label class="req" for="city">City</label><input type="text" id="city" autocomplete="address-level2"></div>
+        <div><label class="req" for="state">State</label><select id="state" autocomplete="address-level1"></select></div>
+        <div><label class="req" for="zip">ZIP</label><input type="text" id="zip" autocomplete="postal-code" inputmode="numeric"></div>
+      </div>
+    </div>
+
+    <!-- Coupon -->
+    <div class="block">
+      <h2>Coupon</h2>
+      <div class="row" style="grid-template-columns:1fr auto">
+        <input type="text" id="coupon" placeholder="Coupon code">
+        <button class="btn ghost" id="applyCoupon" type="button">Apply</button>
+      </div>
+      <div id="couponMsg" class="muted"></div>
+    </div>
+
+    <!-- Payment -->
+    <div class="block">
+      <h2 class="req">Payment Method</h2>
+      <div id="payMethods"></div>
+      <label for="txid" id="txidLabel">Payment proof / transaction ID</label>
+      <input type="text" id="txid" placeholder="Paste your transaction ID or payment username after paying">
+      <p class="muted">Only submit proof once your payment is fully complete (not "pending").</p>
+    </div>
+
+    <!-- Rating + request -->
+    <div class="block">
+      <h2>How was ordering?</h2>
+      <div class="stars" id="stars"></div>
+      <label for="request">Product Request</label>
+      <textarea id="request" placeholder="Want a design we don't have? Tell us!"></textarea>
+    </div>
+
+    <div id="formErr" class="err"></div>
+    <div class="actions">
+      <button class="btn ghost" id="backBtn" type="button">← Back</button>
+      <button class="btn" id="submitBtn" type="button">Place Order</button>
+    </div>
+  </section>
+
+  <!-- ============ CONFIRMATION ============ -->
+  <section id="done" class="hidden">
+    <div class="block">
+      <h2>Order received ✔</h2>
+      <p id="doneMsg"></p>
+      <pre class="summary" id="summaryText"></pre>
+      <div class="actions" style="justify-content:flex-start">
+        <button class="btn" id="copyBtn" type="button">Copy order</button>
+        <a class="btn ghost" id="mailBtn" href="#">Open in email app</a>
+      </div>
+      <p class="muted" id="copyMsg"></p>
+    </div>
+  </section>
+
+  <footer id="footer"></footer>
+</div>
+
+<div class="bar hidden" id="bar"><span id="barCount">0 items</span><span id="barTotal">$0.00</span></div>
+
+<script>
+/* =====================================================================
+   CONFIG — edit everything in this block to make the form yours
+   ===================================================================== */
+const CONFIG = {
+  shopName: "Sticker Shop",
+  tagline: "US ONLY 🇺🇸 (3-5 Day Shipping)\nyouremail@example.com (Contact)",
+  contactEmail: "youremail@example.com",
+
+  // Where orders get sent. Uses FormSubmit.co (free, no account).
+  // The FIRST order sends you an activation email — click the link in it once.
+  // Leave "" to skip auto-sending (customer just copies / emails the order).
+  orderEmail: "youremail@example.com",
+
+  currency: "$",
+
+  termsHeader: "SHIPPING TERMS AND CONDITIONS",
+  terms: `By placing an order, you agree to the following terms:
+
+1. Processing and Delivery
+Orders are processed within 1–3 business days and shipped via standard carriers. You'll receive a tracking number by email once your order ships. Please allow 5 business days for tracking to update before contacting us. Carrier delivery estimates are not guaranteed.
+
+2. Shipping Address
+You're responsible for entering a complete, accurate address. Address changes or cancellations can only be requested before tracking is issued.
+
+3. Lost or Damaged Items
+If an item arrives damaged or missing, email us within 48 hours of delivery with your order number and clear photos.
+
+4. Payment
+Only submit payment proof after your payment has fully completed. Orders are not shipped until payment is confirmed.
+
+5. Policy Updates
+We may update these terms at any time. The version in effect when you order applies.`,
+  agreeText: "I have read and agree to the terms above.",
+
+  categories: ["⭐ New Drops", "Stickers 🏷️", "Keychains 🔑", "Bundles 🎁", "Tip Us! 🪙"],
+
+  // Products. image: a URL / path like "images/cat.png", or leave "" to show the emoji.
+  // options: each variant with its own price. max = max per order (0 = no limit). stock: 0 = sold out, null = unlimited.
+  products: [
+    { name:"Holo Cat Sticker", desc:"3\" holographic vinyl", size:"1 sticker", category:"⭐ New Drops", emoji:"🐱", image:"",
+      options:[{label:"Single", price:4, max:10, stock:null},{label:"3-Pack", price:10, max:5, stock:null}] },
+    { name:"Mushroom Sticker", desc:"Waterproof matte vinyl", size:"1 sticker", category:"Stickers 🏷️", emoji:"🍄", image:"",
+      options:[{label:"", price:3.5, max:10, stock:null}] },
+    { name:"Frog Sticker", desc:"Glossy, die-cut", size:"1 sticker", category:"Stickers 🏷️", emoji:"🐸", image:"",
+      options:[{label:"2\"", price:3, max:10, stock:null},{label:"4\"", price:5, max:10, stock:null}] },
+    { name:"Star Acrylic Keychain", desc:"2.5\" double-sided acrylic", size:"1 keychain", category:"Keychains 🔑", emoji:"⭐", image:"",
+      options:[{label:"Clear", price:9, max:5, stock:20},{label:"Glitter", price:11, max:5, stock:4}] },
+    { name:"Ghost Keychain", desc:"Glow-in-the-dark charm", size:"1 keychain", category:"Keychains 🔑", emoji:"👻", image:"",
+      options:[{label:"", price:10, max:5, stock:0}] },
+    { name:"Mystery Bundle", desc:"5 stickers + 1 keychain", size:"Bundle", category:"Bundles 🎁", emoji:"🎁", image:"",
+      options:[{label:"", price:22, max:3, stock:null}] },
+    { name:"Tip", desc:"Thank you so much!", size:"", category:"Tip Us! 🪙", emoji:"🪙", image:"",
+      options:[{label:"$1", price:1, max:0, stock:null},{label:"$5", price:5, max:0, stock:null}] },
+  ],
+
+  shippingLabel: "Shipping",
+  shippingOptions: [
+    { label:"USPS Ground Advantage (3-5 Days)", price:5 },
+    { label:"Stamped envelope — stickers only (no tracking)", price:1.5 },
+  ],
+
+  // Coupons: type "percent" or "flat"
+  coupons: { "WELCOME10": {type:"percent", value:10}, "FREESHIP": {type:"freeship", value:0} },
+
+  // Payment methods shown to the customer. surcharge = percent added for that method.
+  paymentMethods: [
+    { label:"Venmo",    info:"Send to @your-venmo — leave the note blank or put your order number only.", surcharge:0 },
+    { label:"Cash App", info:"Send to $yourcashtag — note: order number only.", surcharge:0 },
+    { label:"PayPal (Friends & Family)", info:"Send to youremail@example.com", surcharge:0 },
+  ],
+  requirePaymentProof: true,
+};
+/* ===================================================================== */
+
+const $ = id => document.getElementById(id);
+const money = n => CONFIG.currency + (Math.round(n*100)/100).toFixed(2);
+const STATES = ["AL","AK","AZ","AR","CA","CO","CT","DE","DC","FL","GA","HI","ID","IL","IN","IA","KS","KY","LA","ME","MD","MA","MI","MN","MS","MO","MT","NE","NV","NH","NJ","NM","NY","NC","ND","OH","OK","OR","PA","RI","SC","SD","TN","TX","UT","VT","VA","WA","WV","WI","WY","PR","GU","VI","AS","MP","AA","AE","AP"];
+const cart = {};           // key "p-o" -> qty
+let coupon = null, rating = 0, payIndex = -1;
+
+// ---- header / step 1
+document.title = CONFIG.shopName + " — Order Form";
+$("shopName").textContent = CONFIG.shopName;
+$("shopTagline").textContent = CONFIG.tagline;
+$("termsHeader").textContent = CONFIG.termsHeader;
+$("termsText").textContent = CONFIG.terms;
+$("agreeText").textContent = CONFIG.agreeText;
+$("footer").innerHTML = `Questions? <a href="mailto:${CONFIG.contactEmail}">${CONFIG.contactEmail}</a>`;
+$("agree1").onchange = e => $("nextBtn").disabled = !e.target.checked;
+$("nextBtn").onclick = () => { show("step2"); window.scrollTo(0,0); };
+$("backBtn").onclick = () => { show("step1"); window.scrollTo(0,0); };
+function show(id){ ["step1","step2","done"].forEach(s=>$(s).classList.toggle("hidden", s!==id)); $("bar").classList.toggle("hidden", id!=="step2"); }
+
+// ---- catalog
+function renderCatalog(filter=""){
+  const f = filter.trim().toLowerCase();
+  const cats = [...CONFIG.categories, ...new Set(CONFIG.products.map(p=>p.category).filter(c=>!CONFIG.categories.includes(c)))];
+  $("catalog").innerHTML = "";
+  cats.forEach(cat=>{
+    const items = CONFIG.products.map((p,i)=>({p,i})).filter(({p})=>p.category===cat &&
+      (!f || (p.name+" "+p.desc).toLowerCase().includes(f)));
+    if(!items.length) return;
+    const d = document.createElement("details"); d.className="cat"; d.open=true;
+    d.innerHTML = `<summary>${cat}</summary><div class="grid"></div>`;
+    const grid = d.querySelector(".grid");
+    items.forEach(({p,i})=>{
+      const c = document.createElement("div"); c.className="card";
+      const opts = p.options.length>1 ? `<select data-p="${i}" class="optsel">${p.options.map((o,j)=>`<option value="${j}">${o.label} — ${money(o.price)}${o.stock===0?" (sold out)":""}</option>`).join("")}</select>` : "";
+      c.innerHTML = `<div class="img">${p.image?`<img src="${p.image}" alt="${p.name}">`:p.emoji||"🏷️"}</div>
+        <h3>${p.name}</h3><p class="desc">${p.desc||""}</p>${p.size?`<span class="size">${p.size}</span>`:""}
+        ${opts}<span class="price" id="price-${i}"></span><span class="stock" id="stock-${i}"></span>
+        <div class="qty"><button type="button" data-p="${i}" data-d="-1" aria-label="Decrease">−</button><span id="q-${i}">0</span><button type="button" data-p="${i}" data-d="1" aria-label="Increase">+</button></div>`;
+      grid.appendChild(c);
+    });
+    $("catalog").appendChild(d);
+  });
+  CONFIG.products.forEach((_,i)=>refreshCard(i));
+}
+const selOpt = i => { const s=document.querySelector(`.optsel[data-p="${i}"]`); return s?+s.value:0; };
+function refreshCard(i){
+  if(!$("price-"+i)) return;
+  const o = CONFIG.products[i].options[selOpt(i)];
+  $("price-"+i).textContent = money(o.price);
+  $("stock-"+i).textContent = o.stock===0 ? "Sold out" : (o.stock!=null && o.stock<=5 ? `Only ${o.stock} left` : "");
+  $("q-"+i).textContent = cart[i+"-"+selOpt(i)]||0;
+}
+$("catalog").addEventListener("change", e=>{ if(e.target.classList.contains("optsel")) refreshCard(+e.target.dataset.p); });
+$("catalog").addEventListener("click", e=>{
+  const b = e.target.closest("button[data-d]"); if(!b) return;
+  const i=+b.dataset.p, j=selOpt(i), o=CONFIG.products[i].options[j], key=i+"-"+j;
+  let q=(cart[key]||0)+(+b.dataset.d);
+  const cap = Math.min(o.max||Infinity, o.stock==null?Infinity:o.stock);
+  q = Math.max(0, Math.min(q, cap));
+  if(q) cart[key]=q; else delete cart[key];
+  refreshCard(i); renderCart();
+});
+$("search").oninput = e => renderCatalog(e.target.value);
+
+// ---- shipping, states, payment, stars
+$("shipLabel").textContent = CONFIG.shippingLabel;
+$("shipping").innerHTML = `<option value="">Select…</option>` + CONFIG.shippingOptions.map((s,i)=>`<option value="${i}">${s.label} — ${money(s.price)}</option>`).join("");
+$("shipping").onchange = renderCart;
+$("state").innerHTML = `<option value="">—</option>` + STATES.map(s=>`<option>${s}</option>`).join("");
+$("payMethods").innerHTML = CONFIG.paymentMethods.map((m,i)=>`<div class="pay-opt"><label><input type="radio" name="pay" value="${i}"> ${m.label}${m.surcharge?` (+${m.surcharge}%)`:""}</label><div class="info hidden" id="payinfo-${i}">${m.info}</div></div>`).join("");
+$("payMethods").addEventListener("change", e=>{ payIndex=+e.target.value; CONFIG.paymentMethods.forEach((_,i)=>$("payinfo-"+i).classList.toggle("hidden", i!==payIndex)); renderCart(); });
+if(CONFIG.requirePaymentProof) $("txidLabel").classList.add("req");
+$("stars").innerHTML = [1,2,3,4,5].map(n=>`<button type="button" data-n="${n}" aria-label="${n} stars">★</button>`).join("");
+$("stars").onclick = e=>{ const b=e.target.closest("button"); if(!b) return; rating=+b.dataset.n; [...$("stars").children].forEach((s,k)=>s.classList.toggle("on", k<rating)); };
+
+// ---- coupon
+$("applyCoupon").onclick = ()=>{
+  const code = $("coupon").value.trim().toUpperCase();
+  if(!code){ coupon=null; $("couponMsg").textContent=""; renderCart(); return; }
+  if(CONFIG.coupons[code]){ coupon={code,...CONFIG.coupons[code]}; $("couponMsg").innerHTML=`<span class="msg-ok">Coupon ${code} applied.</span>`; }
+  else { coupon=null; $("couponMsg").textContent="That coupon code isn't valid."; }
+  renderCart();
+};
+
+// ---- totals
+function totals(){
+  const lines = Object.entries(cart).map(([k,q])=>{ const [i,j]=k.split("-").map(Number); const p=CONFIG.products[i], o=p.options[j];
+    return {name:p.name+(o.label?` (${o.label})`:""), qty:q, unit:o.price, total:o.price*q}; });
+  const subtotal = lines.reduce((s,l)=>s+l.total,0);
+  const sIdx = $("shipping").value; let ship = sIdx===""?0:CONFIG.shippingOptions[sIdx].price;
+  let discount=0;
+  if(coupon){ if(coupon.type==="percent") discount=subtotal*coupon.value/100; else if(coupon.type==="flat") discount=Math.min(coupon.value,subtotal); else if(coupon.type==="freeship") discount=ship; }
+  const pm = CONFIG.paymentMethods[payIndex]; const fee = pm&&pm.surcharge ? (subtotal-discount+ship)*pm.surcharge/100 : 0;
+  return {lines, subtotal, ship, discount, fee, total: subtotal-discount+ship+fee, count: lines.reduce((s,l)=>s+l.qty,0)};
+}
+function renderCart(){
+  const t = totals();
+  $("cart").innerHTML = !t.lines.length ? `<p class="muted" style="margin:0">Your cart is empty — tap + on a product to add it.</p>` :
+    `<table>${t.lines.map(l=>`<tr><td>${l.qty} × ${l.name}</td><td>${money(l.total)}</td></tr>`).join("")}
+     <tr><td>Subtotal</td><td>${money(t.subtotal)}</td></tr>
+     ${t.discount?`<tr><td>Discount (${coupon.code})</td><td>−${money(t.discount)}</td></tr>`:""}
+     <tr><td>Shipping</td><td>${$("shipping").value===""?"—":money(t.ship)}</td></tr>
+     ${t.fee?`<tr><td>Payment fee</td><td>${money(t.fee)}</td></tr>`:""}
+     <tr class="total"><td>Total</td><td>${money(t.total)}</td></tr></table>`;
+  $("barCount").textContent = t.count + (t.count===1?" item":" items");
+  $("barTotal").textContent = money(t.total);
+}
+
+// ---- submit
+function buildSummary(id){
+  const t=totals(), v=k=>$(k).value.trim();
+  const addr=[v("street1"),v("street2"),`${v("city")}, ${v("state")} ${v("zip")}`].filter(Boolean).join("\n");
+  return `ORDER ${id} — ${CONFIG.shopName}
+Date: ${new Date().toLocaleString()}
+
+ITEMS
+${t.lines.map(l=>`  ${l.qty} x ${l.name} @ ${money(l.unit)} = ${money(l.total)}`).join("\n")}
+
+Subtotal: ${money(t.subtotal)}${t.discount?`\nDiscount (${coupon.code}): -${money(t.discount)}`:""}
+Shipping (${CONFIG.shippingOptions[$("shipping").value].label}): ${money(t.ship)}${t.fee?`\nPayment fee: ${money(t.fee)}`:""}
+TOTAL: ${money(t.total)}
+
+SHIP TO
+${v("fullName")}
+${addr}
+Email: ${v("email")}
+
+PAYMENT
+Method: ${CONFIG.paymentMethods[payIndex].label}
+Proof / TXID: ${v("txid")||"(none)"}
+
+Rating: ${rating?rating+"/5":"(none)"}
+Product request: ${v("request")||"(none)"}`;
+}
+$("submitBtn").onclick = async ()=>{
+  const t=totals(), v=k=>$(k).value.trim(), errs=[];
+  if(!t.count) errs.push("Add at least one item.");
+  if($("shipping").value==="") errs.push("Choose a shipping option.");
+  if(!v("fullName")) errs.push("Enter your full name.");
+  if(!/^\S+@\S+\.\S+$/.test(v("email"))) errs.push("Enter a valid email.");
+  if(!v("street1")||!v("city")||!v("state")||!v("zip")) errs.push("Complete your shipping address.");
+  if(payIndex<0) errs.push("Choose a payment method.");
+  if(CONFIG.requirePaymentProof && !v("txid")) errs.push("Enter your payment proof / transaction ID.");
+  $("formErr").innerHTML = errs.join("<br>"); if(errs.length) return;
+
+  const d=new Date(), id="ORD-"+String(d.getFullYear()).slice(2)+String(d.getMonth()+1).padStart(2,"0")+String(d.getDate()).padStart(2,"0")+"-"+Math.random().toString(36).slice(2,6).toUpperCase();
+  const summary = buildSummary(id);
+  const subject = `New order ${id} — ${v("fullName")} — ${money(t.total)}`;
+  $("submitBtn").disabled=true; $("submitBtn").textContent="Sending…";
+
+  let sent=false;
+  if(CONFIG.orderEmail){
+    try{
+      const r = await fetch("https://formsubmit.co/ajax/"+CONFIG.orderEmail,{method:"POST",
+        headers:{"Content-Type":"application/json","Accept":"application/json"},
+        body:JSON.stringify({_subject:subject,_template:"box",_captcha:"false",name:v("fullName"),email:v("email"),order_id:id,total:money(t.total),order:summary})});
+      sent = r.ok;
+    }catch(e){ sent=false; }
+  }
+  $("summaryText").textContent = summary;
+  $("mailBtn").href = `mailto:${CONFIG.orderEmail||CONFIG.contactEmail}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(summary)}`;
+  $("doneMsg").innerHTML = sent
+    ? `Thanks, ${v("fullName").split(" ")[0]}! Your order <b>${id}</b> was sent. Save a copy below for your records.`
+    : `Your order <b>${id}</b> is ready. <b>Copy it below and email it to ${CONFIG.orderEmail||CONFIG.contactEmail}</b> (or tap "Open in email app") to finish placing it.`;
+  show("done"); window.scrollTo(0,0);
+};
+$("copyBtn").onclick = async ()=>{
+  try{ await navigator.clipboard.writeText($("summaryText").textContent); $("copyMsg").textContent="Copied!"; }
+  catch{ const r=document.createRange(); r.selectNodeContents($("summaryText")); const s=getSelection(); s.removeAllRanges(); s.addRange(r); $("copyMsg").textContent="Selected — press Ctrl/Cmd+C to copy."; }
+};
+
+renderCatalog(); renderCart();
+</script>
+</body>
+</html>
