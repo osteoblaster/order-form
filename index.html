@@ -430,23 +430,25 @@ $("submitBtn").onclick = async ()=>{
   const d=new Date(), id="ORD-"+String(d.getFullYear()).slice(2)+String(d.getMonth()+1).padStart(2,"0")+String(d.getDate()).padStart(2,"0")+"-"+Math.random().toString(36).slice(2,6).toUpperCase();
   const summary = buildSummary(id);
   const subject = `New order ${id} — ${v("fullName")} — ${money(t.total)}`;
-  $("submitBtn").disabled=true; $("submitBtn").textContent="Sending…";
-
-  let sent=false;
-  if(CONFIG.orderEmail){
-    try{
-      const r = await fetch("https://formsubmit.co/ajax/"+CONFIG.orderEmail,{method:"POST",
-        headers:{"Content-Type":"application/json","Accept":"application/json"},
-        body:JSON.stringify({_subject:subject,_template:"box",_captcha:"false",name:v("fullName"),email:v("email"),order_id:id,total:money(t.total),order:summary})});
-      sent = r.ok;
-    }catch(e){ sent=false; }
-  }
+  const to = CONFIG.orderEmail||CONFIG.contactEmail, first = v("fullName").split(" ")[0];
+  // Show the copy-paste order right away; email sends in the background.
   $("summaryText").textContent = summary;
-  $("mailBtn").href = `mailto:${CONFIG.orderEmail||CONFIG.contactEmail}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(summary)}`;
-  $("doneMsg").innerHTML = sent
-    ? `Thanks, ${v("fullName").split(" ")[0]}! Your order <b>${id}</b> was sent. Save a copy below for your records.`
-    : `Your order <b>${id}</b> is ready. <b>Copy it below and email it to ${CONFIG.orderEmail||CONFIG.contactEmail}</b> (or tap "Open in email app") to finish placing it.`;
+  $("mailBtn").href = `mailto:${to}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(summary)}`;
+  $("doneMsg").innerHTML = `Thanks, ${first}! Your order <b>${id}</b> is below. <span id="sendStatus" class="muted">Sending to the shop…</span>`;
   show("done"); window.scrollTo(0,0);
+
+  const fail = `<b>Please copy your order and email it to ${to}</b> (or tap "Open in email app") to finish placing it.`;
+  if(!CONFIG.orderEmail){ $("sendStatus").innerHTML = fail; return; }
+  const ctrl = new AbortController(), timer = setTimeout(()=>ctrl.abort(), 8000);
+  try{
+    const r = await fetch("https://formsubmit.co/ajax/"+CONFIG.orderEmail,{method:"POST", signal:ctrl.signal,
+      headers:{"Content-Type":"application/json","Accept":"application/json"},
+      body:JSON.stringify({_subject:subject,_template:"box",_captcha:"false",name:v("fullName"),email:v("email"),order_id:id,total:money(t.total),order:summary})});
+    const j = await r.json().catch(()=>({}));
+    $("sendStatus").innerHTML = (r.ok && String(j.success)!=="false")
+      ? `<span class="msg-ok">✔ Sent to the shop.</span> Save a copy for your records.` : fail;
+  }catch(e){ $("sendStatus").innerHTML = fail; }
+  finally{ clearTimeout(timer); }
 };
 $("copyBtn").onclick = async ()=>{
   try{ await navigator.clipboard.writeText($("summaryText").textContent); $("copyMsg").textContent="Copied!"; }
