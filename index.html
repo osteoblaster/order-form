@@ -74,6 +74,11 @@
   .addr{display:flex;gap:8px;margin-top:8px;align-items:center}
   .addr code{flex:1;min-width:0;word-break:break-all;background:#f3f1ed;border:1px solid var(--input-border);border-radius:6px;padding:8px;font-size:.85rem}
   .addr button{padding:7px 12px;font-size:.85rem}
+  .erow{display:flex;align-items:center;gap:10px;margin:10px 0}
+  .elabel{font-weight:700;min-width:120px}
+  .erow code{flex:1;min-width:0;word-break:break-all;background:#fff;border:1px solid var(--input-border);border-radius:6px;padding:8px 10px;font-size:.9rem}
+  .copybtn{padding:7px 14px;font-size:.85rem}
+  @media(max-width:560px){.erow{flex-wrap:wrap}.elabel{min-width:100%}}
   .stars{display:flex;gap:4px;font-size:1.8rem}
   .stars button{background:none;border:none;cursor:pointer;color:#d8d2c7;padding:0}
   .stars button.on{color:var(--primary)}
@@ -182,12 +187,13 @@
     <div class="block">
       <h2>Almost done — email your order ✉️</h2>
       <p id="doneMsg"></p>
+      <div class="erow"><span class="elabel">Email:</span><code id="eTo"></code><button class="btn copybtn" type="button" data-copy="eTo">Copy</button></div>
+      <div class="erow"><span class="elabel">Subject:</span><code id="eSubj"></code><button class="btn copybtn" type="button" data-copy="eSubj">Copy</button></div>
+      <div class="erow"><span class="elabel">Email content:</span><span style="flex:1"></span><button class="btn copybtn" type="button" data-copy="summaryText">Copy</button></div>
       <pre class="summary" id="summaryText"></pre>
       <div class="actions" style="justify-content:flex-start">
-        <button class="btn" id="copyBtn" type="button">Copy order</button>
         <a class="btn ghost" id="mailBtn" href="#">Open in email app</a>
       </div>
-      <p class="muted" id="copyMsg"></p>
     </div>
   </section>
 
@@ -431,17 +437,21 @@ $("submitBtn").onclick = async ()=>{
 
   const d=new Date(), id="ORD-"+String(d.getFullYear()).slice(2)+String(d.getMonth()+1).padStart(2,"0")+String(d.getDate()).padStart(2,"0")+"-"+Math.random().toString(36).slice(2,6).toUpperCase();
   const summary = buildSummary(id);
-  const subject = `New order ${id} — ${v("fullName")} — ${money(t.total)}`;
+  const subject = id;
   const to = CONFIG.orderEmail||CONFIG.contactEmail;
   $("summaryText").textContent = summary;
   $("mailBtn").href = `mailto:${to}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(summary)}`;
-  $("doneMsg").innerHTML = `Your order <b>${id}</b> is <b>not placed yet</b>. Tap <b>"Open in email app"</b>, or copy the order below and email it to <b>${to}</b> with the subject <b>${subject}</b>.`;
+  $("eTo").textContent = to; $("eSubj").textContent = subject;
+  $("doneMsg").innerHTML = `Your order <b>${id}</b> is <b>not placed yet</b>. Send us an email with the details below to place it.`;
   show("done"); window.scrollTo(0,0);
 };
-$("copyBtn").onclick = async ()=>{
-  try{ await navigator.clipboard.writeText($("summaryText").textContent); $("copyMsg").textContent="Copied!"; }
-  catch{ const r=document.createRange(); r.selectNodeContents($("summaryText")); const s=getSelection(); s.removeAllRanges(); s.addRange(r); $("copyMsg").textContent="Selected — press Ctrl/Cmd+C to copy."; }
-};
+document.addEventListener("click", async e=>{
+  const b=e.target.closest(".copybtn"); if(!b) return;
+  const el=$(b.dataset.copy), txt=el.textContent;
+  try{ await navigator.clipboard.writeText(txt); b.textContent="Copied!"; }
+  catch{ const r=document.createRange(); r.selectNodeContents(el); const sel=getSelection(); sel.removeAllRanges(); sel.addRange(r); b.textContent="Press Ctrl/Cmd+C"; }
+  setTimeout(()=>b.textContent="Copy",1500);
+});
 
 renderCatalog(); renderCart();
 </script>
