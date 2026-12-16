@@ -170,14 +170,14 @@
     <div id="formErr" class="err"></div>
     <div class="actions">
       <button class="btn ghost" id="backBtn" type="button">← Back</button>
-      <button class="btn" id="submitBtn" type="button">Place Order</button>
+      <button class="btn" id="submitBtn" type="button">Create Order Email</button>
     </div>
   </section>
 
   <!-- ============ CONFIRMATION ============ -->
   <section id="done" class="hidden">
     <div class="block">
-      <h2>Order received ✔</h2>
+      <h2>Almost done — email your order ✉️</h2>
       <p id="doneMsg"></p>
       <pre class="summary" id="summaryText"></pre>
       <div class="actions" style="justify-content:flex-start">
@@ -202,9 +202,7 @@ const CONFIG = {
   tagline: "US ONLY (3-5 Day Shipping)\nosteoblasting@proton.me (Contact)",
   contactEmail: "osteoblasting@proton.me",
 
-  // Where orders get sent. Uses FormSubmit.co (free, no account).
-  // The FIRST order sends you an activation email — click the link in it once.
-  // Leave "" to skip auto-sending (customer just copies / emails the order).
+  // Customers email their finished order to this address.
   orderEmail: "osteoblasting@proton.me",
 
   currency: "$",
@@ -430,25 +428,11 @@ $("submitBtn").onclick = async ()=>{
   const d=new Date(), id="ORD-"+String(d.getFullYear()).slice(2)+String(d.getMonth()+1).padStart(2,"0")+String(d.getDate()).padStart(2,"0")+"-"+Math.random().toString(36).slice(2,6).toUpperCase();
   const summary = buildSummary(id);
   const subject = `New order ${id} — ${v("fullName")} — ${money(t.total)}`;
-  const to = CONFIG.orderEmail||CONFIG.contactEmail, first = v("fullName").split(" ")[0];
-  // Show the copy-paste order right away; email sends in the background.
+  const to = CONFIG.orderEmail||CONFIG.contactEmail;
   $("summaryText").textContent = summary;
   $("mailBtn").href = `mailto:${to}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(summary)}`;
-  $("doneMsg").innerHTML = `Thanks, ${first}! Your order <b>${id}</b> is below. <span id="sendStatus" class="muted">Sending to the shop…</span>`;
+  $("doneMsg").innerHTML = `Your order <b>${id}</b> is <b>not placed yet</b>. Tap <b>"Open in email app"</b>, or copy the order below and email it to <b>${to}</b> with the subject <b>${subject}</b>.`;
   show("done"); window.scrollTo(0,0);
-
-  const fail = `<b>Please copy your order and email it to ${to}</b> (or tap "Open in email app") to finish placing it.`;
-  if(!CONFIG.orderEmail){ $("sendStatus").innerHTML = fail; return; }
-  const ctrl = new AbortController(), timer = setTimeout(()=>ctrl.abort(), 8000);
-  try{
-    const r = await fetch("https://formsubmit.co/ajax/"+CONFIG.orderEmail,{method:"POST", signal:ctrl.signal,
-      headers:{"Content-Type":"application/json","Accept":"application/json"},
-      body:JSON.stringify({_subject:subject,_template:"box",_captcha:"false",name:v("fullName"),email:v("email"),order_id:id,total:money(t.total),order:summary})});
-    const j = await r.json().catch(()=>({}));
-    $("sendStatus").innerHTML = (r.ok && String(j.success)!=="false")
-      ? `<span class="msg-ok">✔ Sent to the shop.</span> Save a copy for your records.` : fail;
-  }catch(e){ $("sendStatus").innerHTML = fail; }
-  finally{ clearTimeout(timer); }
 };
 $("copyBtn").onclick = async ()=>{
   try{ await navigator.clipboard.writeText($("summaryText").textContent); $("copyMsg").textContent="Copied!"; }

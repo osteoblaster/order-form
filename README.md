@@ -1,35 +1,27 @@
-# Sticker / Keychain Order Form
+# Osteo Shop Order Form
 
-A one-page order form, with no server needed. It's built to run free on **GitHub Pages**.
-Orders are emailed to you through [FormSubmit](https://formsubmit.co), which is free and needs no account. Every customer also gets a copy-paste order summary and an "Open in email app" button, so an order still reaches you if the auto-send ever fails.
+A one-page order form, with no server needed. It runs free on **GitHub Pages**.
 
-## Put it online (about 5 minutes)
+**How orders work:** the customer fills out the form and taps **Create Order Email**. That builds a full order summary with a **Copy order** button and an **Open in email app** button. The customer sends that email to the shop's address, which is `orderEmail` in CONFIG. The order isn't placed until that email arrives.
 
-1. Sign in to GitHub → **New repository** → name it (for example `order`) → Public → **Create**.
-2. Click **Add file → Upload files**, drag in `index.html` (and an `images/` folder if you have product photos), then **Commit**.
-3. Go to **Settings → Pages** → Source: **Deploy from a branch** → Branch: `main`, folder `/ (root)` → **Save**.
-4. After a minute your form is live at `https://YOUR-USERNAME.github.io/order/`.
+Live at: https://osteoblaster.github.io/order-form/
 
-## Make it yours
+## Make changes
 
-Open `index.html` on GitHub (pencil icon to edit) and change the **CONFIG** block near the bottom:
+Open `index.html` on GitHub, click the pencil icon, and edit the **CONFIG** block near the bottom:
 
 | Setting | What it does |
 |---|---|
 | `shopName`, `tagline`, `contactEmail` | The header text and the contact email |
-| `orderEmail` | The address orders are sent to. Leave it `""` to use copy-paste/mailto only |
+| `orderEmail` | The address customers email their orders to |
 | `terms`, `agreeText` | The Step 1 terms page and its required checkbox |
 | `categories` | The collapsible product sections, in display order |
 | `products` | Name, description, size, category, image or emoji, and `options` (variants, each with `price`, `max` per order, and `stock`: `null` = unlimited, `0` = sold out) |
-| `shippingOptions` | Shipping choices and their prices |
+| `shippingOptions` | Shipping choices (one option = flat rate, picked automatically) |
 | `coupons` | Codes: `percent`, `flat` or `freeship` |
-| `paymentMethods` | Payment choices, the instructions shown for each, and an optional % `surcharge` |
+| `paymentMethods` | Payment choices, with instructions, a copyable `address` and an optional % `surcharge` |
 | `requirePaymentProof` | Makes the transaction ID field required |
 
-Colors are at the top in `:root` (the default is the same deep red and cream theme).
+Commit the change, and the site updates in about a minute.
 
-## First order: activate email delivery
-
-The first time someone submits the form, FormSubmit sends **you** an activation email. Click the link in it once, and every order after that goes straight to your inbox. Send yourself a test order right after you publish so this step is done.
-
-> Note: stock counts don't decrease automatically, because there's no database. Edit `stock` in CONFIG when something sells out.
+> Note: stock counts don't decrease automatically. Edit `stock` in CONFIG when something sells out.
