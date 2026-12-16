@@ -139,6 +139,8 @@
         <div><label class="req" for="state">State</label><select id="state" autocomplete="address-level1"></select></div>
         <div><label class="req" for="zip">ZIP</label><input type="text" id="zip" autocomplete="postal-code" inputmode="numeric"></div>
       </div>
+      <label for="note">Order note (optional)</label>
+      <textarea id="note" placeholder="Anything we should know about your order or delivery?"></textarea>
     </div>
 
     <!-- Coupon -->
@@ -165,7 +167,7 @@
       <h2>How was ordering?</h2>
       <div class="stars" id="stars"></div>
       <label for="request">Product Request</label>
-      <textarea id="request" placeholder="Want a design we don't have? Tell us!"></textarea>
+      <textarea id="request" placeholder="Want anything we don't have? Tell us!"></textarea>
     </div>
 
     <div id="formErr" class="err"></div>
@@ -407,6 +409,7 @@ SHIP TO
 ${v("fullName")}
 ${addr}
 Email: ${v("email")}
+Order note: ${v("note")||"(none)"}
 
 PAYMENT
 Method: ${CONFIG.paymentMethods[payIndex].label}${CONFIG.paymentMethods[payIndex].address?` (to ${CONFIG.paymentMethods[payIndex].address})`:""}
